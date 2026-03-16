@@ -1,0 +1,30 @@
+mport re
+from collections import Counter
+
+log_file = "data/auth_logs.txt"
+
+ips = []
+users = []
+
+pattern = r"Failed password for (\w+) from ([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)"
+
+with open(log_file, "r") as f:
+    for line in f:
+        match = re.search(pattern, line)
+        if match:
+            user = match.group(1)
+            ip = match.group(2)
+            users.append(user)
+            ips.append(ip)
+
+ip_counts = Counter(ips)
+user_counts = Counter(users)
+
+print("\nSuspicious IPs:")
+for ip, count in ip_counts.items():
+    if count >= 3:
+        print(ip, "failed attempts:", count)
+
+print("\nMost targeted users:")
+for user, count in user_counts.most_common():
+    print(user, count)
